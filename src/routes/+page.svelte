@@ -3,11 +3,14 @@
     import Input from "$lib/components/ui/input/input.svelte";
     import { createWorker, PSM } from "tesseract.js";
 
+    import LoaderCircle from "@lucide/svelte/icons/loader-circle";
+
     let wordsearchScreenshotFiles = $state() as FileList | undefined;
     let rows = $state(0);
     let cols = $state(0);
 
     let page = $state(0);
+    let loadingMessage = $state("");
 
     let imageGrid = $state() as string[][];
     $effect(() => {
@@ -87,17 +90,17 @@
     });
 
     async function process() {
-        console.log("loading worker");
+        loadingMessage = "Loading worker";
         const worker = await createWorker("eng");
         await worker.setParameters({
             tessedit_pageseg_mode: PSM.SINGLE_CHAR,
             tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
         });
-        console.log("worker loaded");
-        console.log("processing images");
+        loadingMessage = "Processing images";
         for (let i = 0; i < imageGrid.length; i++) {
             const rowImages = imageGrid[i];
             for (let j = 0; j < rowImages.length; j++) {
+                loadingMessage = "Processing image " + i + "-" + j;
                 const image = rowImages[j];
                 const response = await worker.recognize(image);
                 console.log(`Image ${i}-${j}: ${response.data.text}`);
@@ -107,28 +110,37 @@
     }
 </script>
 
-<div class="container mx-auto p-3">
-    <h1 class="text-4xl">Wordsearch Solver</h1>
-    <div class="flex flex-col gap-3">
-        Upload a screenshot of the wordsearch
-        <Input type="file" bind:files={wordsearchScreenshotFiles} />
-        Rows
-        <Input type="number" placeholder="Rows" bind:value={rows} />
-        Cols
-        <Input type="number" placeholder="Cols" bind:value={cols} />
-        {#if imageGrid?.length > 0}
-            <div
-                class="mx-auto flex flex-col gap-1 max-w-96 bg-red-500 rounded border-red-500 border-4 overflow-hidden"
-            >
-                {#each imageGrid as imageRow}
-                    <div class="flex flex-row gap-1">
-                        {#each imageRow as image}
-                            <img src={image} alt="" class="w-full" />
-                        {/each}
-                    </div>
-                {/each}
-            </div>
-            <Button onclick={process}>Process</Button>
-        {/if}
+{#if loadingMessage.length > 0}
+    <div
+        class="w-screen h-screen p-3 flex items-center justify-center flex-row gap-1"
+    >
+        <LoaderCircle class="animate-spin" />
+        <span>{loadingMessage}</span>
     </div>
-</div>
+{:else}
+    <div class="container mx-auto p-3">
+        <h1 class="text-4xl">Wordsearch Solver</h1>
+        <div class="flex flex-col gap-3">
+            Upload a screenshot of the wordsearch
+            <Input type="file" bind:files={wordsearchScreenshotFiles} />
+            Rows
+            <Input type="number" placeholder="Rows" bind:value={rows} />
+            Cols
+            <Input type="number" placeholder="Cols" bind:value={cols} />
+            {#if imageGrid?.length > 0}
+                <div
+                    class="mx-auto flex flex-col gap-1 max-w-96 bg-red-500 rounded border-red-500 border-4 overflow-hidden"
+                >
+                    {#each imageGrid as imageRow}
+                        <div class="flex flex-row gap-1">
+                            {#each imageRow as image}
+                                <img src={image} alt="" class="w-full" />
+                            {/each}
+                        </div>
+                    {/each}
+                </div>
+                <Button onclick={process}>Process</Button>
+            {/if}
+        </div>
+    </div>
+{/if}
