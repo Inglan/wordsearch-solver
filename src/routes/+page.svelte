@@ -275,7 +275,7 @@
             <Textarea bind:value={wordListInput}></Textarea>
             Or upload an image
             <Input type="file" bind:files={wordListScreenshotFiles} />
+            <Button onclick={solve}>Solve</Button>
         </div>
-        <Button onclick={solve}>Solve</Button>
     </div>
 {/if}
