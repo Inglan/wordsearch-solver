@@ -4,8 +4,7 @@
     let cols = $state(0);
 
     let imageGrid = $state() as string[][];
-
-    function generate() {
+    $effect(() => {
         if (wordsearchScreenshotFiles) {
             console.log("Loading image");
             imageGrid = [];
@@ -48,7 +47,7 @@
             };
             reader.readAsDataURL(wordsearchScreenshotFiles[0]);
         }
-    }
+    });
 </script>
 
 <div class="flex flex-col">
@@ -66,5 +65,3 @@
         </div>
     {/each}
 </div>
-
-<button onclick={generate}>Generate</button>
