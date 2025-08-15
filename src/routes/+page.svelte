@@ -167,17 +167,16 @@
                                     alt=""
                                     class="w-full opacity-50"
                                 />
-                                <div
-                                    class="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center opacity-75 text-red-500"
-                                >
-                                    {letterGrid[_row][_col]}
-                                </div>
+                                <input
+                                    class="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center opacity-75 text-red-500 p-0 text-center"
+                                    bind:value={letterGrid[_row][_col]}
+                                />
                             </div>
                         {/each}
                     </div>
                 {/each}
             </div>
         </div>
-        <Button onclick={process}>Process</Button>
+        <Button onclick={process}>Continue</Button>
     </div>
 {/if}
