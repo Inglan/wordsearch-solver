@@ -114,7 +114,7 @@
         {#each imageGrid as imageRow}
             <div class="flex flex-row gap-1">
                 {#each imageRow as image}
-                    <img src={image} alt="Wordsearch Image" class="w-full" />
+                    <img src={image} alt="" class="w-full" />
                 {/each}
             </div>
         {/each}
