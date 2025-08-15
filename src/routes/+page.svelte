@@ -1,9 +1,13 @@
 <script lang="ts">
+    import Button from "$lib/components/ui/button/button.svelte";
+    import Input from "$lib/components/ui/input/input.svelte";
     import { createWorker, PSM } from "tesseract.js";
 
-    let wordsearchScreenshotFiles = $state() as FileList | null | undefined;
+    let wordsearchScreenshotFiles = $state() as FileList | undefined;
     let rows = $state(0);
     let cols = $state(0);
+
+    let page = $state(0);
 
     let imageGrid = $state() as string[][];
     $effect(() => {
@@ -103,22 +107,28 @@
     }
 </script>
 
-<div class="flex flex-col">
-    <input type="file" bind:files={wordsearchScreenshotFiles} />
-    <input type="number" placeholder="Rows" bind:value={rows} />
-    <input type="number" placeholder="Cols" bind:value={cols} />
-</div>
-
-{#if imageGrid?.length > 0}
-    <div class="flex flex-col gap-1 p-1 max-w-96 bg-red-500">
-        {#each imageGrid as imageRow}
-            <div class="flex flex-row gap-1">
-                {#each imageRow as image}
-                    <img src={image} alt="" class="w-full" />
+<div class="container mx-auto p-3">
+    <h1 class="text-4xl">Wordsearch Solver</h1>
+    <div class="flex flex-col gap-3">
+        Upload a screenshot of the wordsearch
+        <Input type="file" bind:files={wordsearchScreenshotFiles} />
+        Rows
+        <Input type="number" placeholder="Rows" bind:value={rows} />
+        Cols
+        <Input type="number" placeholder="Cols" bind:value={cols} />
+        {#if imageGrid?.length > 0}
+            <div
+                class="mx-auto flex flex-col gap-1 max-w-96 bg-red-500 rounded border-red-500 border-4 overflow-hidden"
+            >
+                {#each imageGrid as imageRow}
+                    <div class="flex flex-row gap-1">
+                        {#each imageRow as image}
+                            <img src={image} alt="" class="w-full" />
+                        {/each}
+                    </div>
                 {/each}
             </div>
-        {/each}
+            <Button onclick={process}>Process</Button>
+        {/if}
     </div>
-{/if}
-
-<button onclick={process}>Process</button>
+</div>
