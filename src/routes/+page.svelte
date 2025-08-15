@@ -4,6 +4,7 @@
     import { createWorker, PSM } from "tesseract.js";
 
     import LoaderCircle from "@lucide/svelte/icons/loader-circle";
+    import clsx from "clsx";
 
     let wordsearchScreenshotFiles = $state() as FileList | undefined;
     let rows = $state(0);
@@ -168,7 +169,11 @@
                                     class="w-full opacity-50"
                                 />
                                 <input
-                                    class="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center opacity-75 text-red-500 p-0 text-center"
+                                    class={clsx(
+                                        "absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center opacity-75 text-red-500 p-0 text-center",
+                                        !letterGrid[_row][_col] &&
+                                            "bg-red-500/25",
+                                    )}
                                     bind:value={letterGrid[_row][_col]}
                                 />
                             </div>
