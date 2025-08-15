@@ -5,8 +5,11 @@
 
     import LoaderCircle from "@lucide/svelte/icons/loader-circle";
     import clsx from "clsx";
+    import Textarea from "$lib/components/ui/textarea/textarea.svelte";
 
     let wordsearchScreenshotFiles = $state() as FileList | undefined;
+    let wordListScreenshotFiles = $state() as FileList | undefined;
+    let wordListInput = $state("");
     let rows = $state(0);
     let cols = $state(0);
 
@@ -90,6 +93,31 @@
             };
             reader.readAsDataURL(wordsearchScreenshotFiles[0]);
         }
+    });
+
+    $effect(() => {
+        (async () => {
+            if (wordListScreenshotFiles) {
+                loadingMessage = "Loading worker";
+                const worker = await createWorker("eng");
+                await worker.setParameters({
+                    tessedit_char_whitelist:
+                        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+                });
+                loadingMessage = "Loading image";
+                const reader = new FileReader();
+                reader.onload = async (event) => {
+                    loadingMessage = "Processing images";
+                    const response = await worker.recognize(
+                        event.target?.result,
+                    );
+                    wordListInput = response.data.text.toUpperCase();
+                    loadingMessage = "";
+                };
+                console.log(wordListScreenshotFiles[0]);
+                reader.readAsDataURL(wordListScreenshotFiles[0]);
+            }
+        })();
     });
 
     async function process() {
@@ -185,9 +213,19 @@
             </div>
             <Button
                 onclick={() => {
-                    page == 2;
+                    page = 2;
                 }}>Continue</Button
             >
+        </div>
+    </div>
+{:else if page == 2}
+    <div class="container mx-auto p-3">
+        <h1 class="text-4xl">Wordsearch Solver</h1>
+        <div class="flex flex-col gap-3">
+            Enter word list
+            <Textarea bind:value={wordListInput}></Textarea>
+            Or upload an image
+            <Input type="file" bind:files={wordListScreenshotFiles} />
         </div>
     </div>
 {/if}
