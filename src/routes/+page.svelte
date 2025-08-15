@@ -136,13 +136,62 @@
                 loadingMessage = "Processing image " + i + "-" + j;
                 const image = rowImages[j];
                 const response = await worker.recognize(image);
-                rowChars.push(response.data.text);
+                rowChars.push(response.data.text.trim());
             }
             letterGrid.push(rowChars);
         }
         await worker.terminate();
         loadingMessage = "";
         page = 1;
+    }
+
+    function solve() {
+        const directions = [
+            [-1, -1],
+            [-1, 0],
+            [-1, 1],
+            [0, -1],
+            [0, 1],
+            [1, -1],
+            [1, 0],
+            [1, 1],
+        ];
+
+        const words = wordListInput.split("\n").map((word) => word.trim());
+
+        words.forEach((word) => {
+            console.log(word);
+            for (let row = 0; row < letterGrid.length; row++) {
+                for (let col = 0; col < letterGrid[row].length; col++) {
+                    if (letterGrid[row][col] === word[0]) {
+                        directions.forEach(([dx, dy]) => {
+                            let x = row + dx;
+                            let y = col + dy;
+                            let match = true;
+                            for (let i = 1; i < word.length; i++) {
+                                if (
+                                    x < 0 ||
+                                    x >= letterGrid.length ||
+                                    y < 0 ||
+                                    y >= letterGrid[x].length ||
+                                    letterGrid[x][y] !== word[i]
+                                ) {
+                                    match = false;
+                                    break;
+                                }
+                                x += dx;
+                                y += dy;
+                            }
+                            if (match) {
+                                console.log(
+                                    `Found ${word} at (${row}, ${col})`,
+                                );
+                            }
+                        });
+                    }
+                }
+            }
+        });
     }
 </script>
 
@@ -227,5 +276,6 @@
             Or upload an image
             <Input type="file" bind:files={wordListScreenshotFiles} />
         </div>
+        <Button onclick={solve}>Solve</Button>
     </div>
 {/if}
