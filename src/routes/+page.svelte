@@ -13,6 +13,8 @@
     let loadingMessage = $state("");
 
     let imageGrid = $state() as string[][];
+    let letterGrid = $state() as string[][];
+
     $effect(() => {
         if (wordsearchScreenshotFiles && rows > 0 && cols > 0) {
             console.log("Loading image");
@@ -97,16 +99,21 @@
             tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
         });
         loadingMessage = "Processing images";
+        letterGrid = [];
         for (let i = 0; i < imageGrid.length; i++) {
             const rowImages = imageGrid[i];
+            let rowChars = [];
             for (let j = 0; j < rowImages.length; j++) {
                 loadingMessage = "Processing image " + i + "-" + j;
                 const image = rowImages[j];
                 const response = await worker.recognize(image);
-                console.log(`Image ${i}-${j}: ${response.data.text}`);
+                rowChars.push(response.data.text);
             }
+            letterGrid.push(rowChars);
         }
         await worker.terminate();
+        loadingMessage = "";
+        page = 1;
     }
 </script>
 
@@ -117,7 +124,7 @@
         <LoaderCircle class="animate-spin" />
         <span>{loadingMessage}</span>
     </div>
-{:else}
+{:else if page == 0}
     <div class="container mx-auto p-3">
         <h1 class="text-4xl">Wordsearch Solver</h1>
         <div class="flex flex-col gap-3">
@@ -142,5 +149,35 @@
                 <Button onclick={process}>Process</Button>
             {/if}
         </div>
+    </div>
+{:else if page == 1}
+    <div class="container mx-auto p-3">
+        <h1 class="text-4xl">Wordsearch Solver</h1>
+        Confirm this is correct and fill in any missing values
+        <div class="relative">
+            <div
+                class="mx-auto flex flex-col gap-1 max-w-96 bg-black-500 rounded overflow-hidden"
+            >
+                {#each imageGrid as imageRow, _row}
+                    <div class="flex flex-row gap-1">
+                        {#each imageRow as image, _col}
+                            <div class="relative">
+                                <img
+                                    src={image}
+                                    alt=""
+                                    class="w-full opacity-50"
+                                />
+                                <div
+                                    class="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center opacity-75 text-red-500"
+                                >
+                                    {letterGrid[_row][_col]}
+                                </div>
+                            </div>
+                        {/each}
+                    </div>
+                {/each}
+            </div>
+        </div>
+        <Button onclick={process}>Process</Button>
     </div>
 {/if}
