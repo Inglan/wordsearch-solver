@@ -5,17 +5,26 @@
 
     let imageGrid = $state() as string[][];
 
-    $effect(() => {
+    function generate() {
         if (wordsearchScreenshotFiles) {
+            console.log("Loading image");
             imageGrid = [];
             const reader = new FileReader();
             reader.onload = (event) => {
                 const img = new Image();
+                img.src = event.target?.result as string;
                 img.onload = () => {
+                    console.log("Image loaded");
                     let width = img.width;
                     let height = img.height;
                     let tileWidth = width / cols;
                     let tileHeight = height / rows;
+
+                    console.log(`
+                      ${width}x${height} image
+                      ${cols}x${rows} grid
+                      ${tileWidth}x${tileHeight} tiles
+                    `);
 
                     for (let row = 0; row < rows; row++) {
                         let rowImages = [] as string[];
@@ -26,10 +35,10 @@
                             const ctx = canvas.getContext("2d");
                             ctx?.drawImage(
                                 img,
-                                col * tileWidth,
-                                row * tileHeight,
-                                tileWidth,
-                                tileHeight,
+                                0 - col * tileWidth,
+                                0 - row * tileHeight,
+                                width,
+                                height,
                             );
                             rowImages.push(canvas.toDataURL());
                         }
@@ -39,7 +48,7 @@
             };
             reader.readAsDataURL(wordsearchScreenshotFiles[0]);
         }
-    });
+    }
 </script>
 
 <div class="flex flex-col">
@@ -57,3 +66,5 @@
         </div>
     {/each}
 </div>
+
+<button onclick={generate}>Generate</button>
