@@ -154,34 +154,40 @@
 {:else if page == 1}
     <div class="container mx-auto p-3">
         <h1 class="text-4xl">Wordsearch Solver</h1>
-        Confirm this is correct and fill in any missing values
-        <div class="relative">
-            <div
-                class="mx-auto flex flex-col gap-1 max-w-96 bg-black-500 rounded overflow-hidden"
-            >
-                {#each imageGrid as imageRow, _row}
-                    <div class="flex flex-row gap-1">
-                        {#each imageRow as image, _col}
-                            <div class="relative">
-                                <img
-                                    src={image}
-                                    alt=""
-                                    class="w-full opacity-50"
-                                />
-                                <input
-                                    class={clsx(
-                                        "absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center opacity-75 text-red-500 p-0 text-center",
-                                        !letterGrid[_row][_col] &&
-                                            "bg-red-500/25",
-                                    )}
-                                    bind:value={letterGrid[_row][_col]}
-                                />
-                            </div>
-                        {/each}
-                    </div>
-                {/each}
+        <div class="flex flex-col gap-3">
+            Confirm this is correct and fill in any missing values
+            <div class="relative">
+                <div
+                    class="mx-auto flex flex-col gap-1 max-w-96 bg-black-500 rounded overflow-hidden"
+                >
+                    {#each imageGrid as imageRow, _row}
+                        <div class="flex flex-row gap-1">
+                            {#each imageRow as image, _col}
+                                <div class="relative">
+                                    <img
+                                        src={image}
+                                        alt=""
+                                        class="w-full opacity-50"
+                                    />
+                                    <input
+                                        class={clsx(
+                                            "absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center opacity-75 text-red-500 p-0 text-center",
+                                            !letterGrid[_row][_col] &&
+                                                "bg-red-500/25",
+                                        )}
+                                        bind:value={letterGrid[_row][_col]}
+                                    />
+                                </div>
+                            {/each}
+                        </div>
+                    {/each}
+                </div>
             </div>
+            <Button
+                onclick={() => {
+                    page == 2;
+                }}>Continue</Button
+            >
         </div>
-        <Button onclick={process}>Continue</Button>
     </div>
 {/if}
