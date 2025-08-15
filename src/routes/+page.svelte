@@ -10,8 +10,32 @@
             imageGrid = [];
             const reader = new FileReader();
             reader.onload = (event) => {
-                const image = event.target?.result as string;
-                imageGrid.push([image]);
+                const img = new Image();
+                img.onload = () => {
+                    let width = img.width;
+                    let height = img.height;
+                    let tileWidth = width / cols;
+                    let tileHeight = height / rows;
+
+                    for (let row = 0; row < rows; row++) {
+                        let rowImages = [] as string[];
+                        for (let col = 0; col < cols; col++) {
+                            const canvas = document.createElement("canvas");
+                            canvas.width = tileWidth;
+                            canvas.height = tileHeight;
+                            const ctx = canvas.getContext("2d");
+                            ctx?.drawImage(
+                                img,
+                                col * tileWidth,
+                                row * tileHeight,
+                                tileWidth,
+                                tileHeight,
+                            );
+                            rowImages.push(canvas.toDataURL());
+                        }
+                        imageGrid.push(rowImages);
+                    }
+                };
             };
             reader.readAsDataURL(wordsearchScreenshotFiles[0]);
         }
