@@ -39,6 +39,37 @@
                                 width,
                                 height,
                             );
+
+                            // Convert to black and white
+                            if (ctx) {
+                                const imageData = ctx.getImageData(
+                                    0,
+                                    0,
+                                    tileWidth,
+                                    tileHeight,
+                                );
+                                const data = imageData.data;
+
+                                for (let i = 0; i < data.length; i += 4) {
+                                    // Calculate grayscale value using luminance formula
+                                    const grayscale =
+                                        data[i] * 0.299 +
+                                        data[i + 1] * 0.587 +
+                                        data[i + 2] * 0.114;
+
+                                    // Convert to pure black or white (threshold at 128)
+                                    const blackOrWhite =
+                                        grayscale > 128 ? 255 : 0;
+
+                                    data[i] = blackOrWhite; // Red
+                                    data[i + 1] = blackOrWhite; // Green
+                                    data[i + 2] = blackOrWhite; // Blue
+                                    // Alpha channel (data[i + 3]) remains unchanged
+                                }
+
+                                ctx.putImageData(imageData, 0, 0);
+                            }
+
                             rowImages.push(canvas.toDataURL());
                         }
                         imageGrid.push(rowImages);
