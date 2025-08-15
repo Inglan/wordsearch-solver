@@ -56,12 +56,14 @@
     <input type="number" placeholder="Cols" bind:value={cols} />
 </div>
 
-<div class="flex flex-col gap-1 max-w-96">
-    {#each imageGrid as imageRow}
-        <div class="flex flex-row gap-1">
-            {#each imageRow as image}
-                <img src={image} alt="Wordsearch Image" class="w-full" />
-            {/each}
-        </div>
-    {/each}
-</div>
+{#if imageGrid?.length > 0}
+    <div class="flex flex-col gap-1 p-1 max-w-96 bg-red-500">
+        {#each imageGrid as imageRow}
+            <div class="flex flex-row gap-1">
+                {#each imageRow as image}
+                    <img src={image} alt="Wordsearch Image" class="w-full" />
+                {/each}
+            </div>
+        {/each}
+    </div>
+{/if}
