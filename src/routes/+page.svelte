@@ -5,7 +5,7 @@
 
     let imageGrid = $state() as string[][];
     $effect(() => {
-        if (wordsearchScreenshotFiles) {
+        if (wordsearchScreenshotFiles && rows > 0 && cols > 0) {
             console.log("Loading image");
             imageGrid = [];
             const reader = new FileReader();
