@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { createWorker, PSM } from "tesseract.js";
+
     let wordsearchScreenshotFiles = $state() as FileList | null | undefined;
     let rows = $state(0);
     let cols = $state(0);
@@ -79,6 +81,26 @@
             reader.readAsDataURL(wordsearchScreenshotFiles[0]);
         }
     });
+
+    async function process() {
+        console.log("loading worker");
+        const worker = await createWorker("eng");
+        await worker.setParameters({
+            tessedit_pageseg_mode: PSM.SINGLE_CHAR,
+            tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        });
+        console.log("worker loaded");
+        console.log("processing images");
+        for (let i = 0; i < imageGrid.length; i++) {
+            const rowImages = imageGrid[i];
+            for (let j = 0; j < rowImages.length; j++) {
+                const image = rowImages[j];
+                const response = await worker.recognize(image);
+                console.log(`Image ${i}-${j}: ${response.data.text}`);
+            }
+        }
+        await worker.terminate();
+    }
 </script>
 
 <div class="flex flex-col">
@@ -98,3 +120,5 @@
         {/each}
     </div>
 {/if}
+
+<button onclick={process}>Process</button>
